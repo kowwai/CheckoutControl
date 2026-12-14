@@ -52,6 +52,24 @@ public class CheckoutServiceTests
             () => checkout.IsFreeDelivery(-1m));
     }
 
+
+    [Test]
+    public void CalculateFinalPrice_ValidPromoCode_ReturnsDiscountedPrice()
+    {
+        var discountMock = new Mock<IDiscountService>();
+
+        discountMock
+            .Setup(x => x.GetDiscount("SAVE10"))
+            .Returns(10m);
+
+        var checkout = new CheckoutService(discountMock.Object);
+
+        decimal actual = checkout.CalculateFinalPrice(80m, "SAVE10");
+
+        Assert.That(actual, Is.EqualTo("70"));
+    }
+
+  
     // ТУК ДОБАВЕТЕ СВОИТЕ ТЕСТОВЕ.
     // 1) [TestCase] за 99, 100 и 101
     // 2) Assert.Throws при отрицателна сума
