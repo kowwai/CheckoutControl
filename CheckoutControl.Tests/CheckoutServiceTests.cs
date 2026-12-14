@@ -69,11 +69,27 @@ public class CheckoutServiceTests
         Assert.That(actual, Is.EqualTo("70"));
     }
 
-  
-    // ТУК ДОБАВЕТЕ СВОИТЕ ТЕСТОВЕ.
-    // 1) [TestCase] за 99, 100 и 101
-    // 2) Assert.Throws при отрицателна сума
-    // 3) Setup / Returns + Assert.That за промокод SAVE10
-    // 4) Verify / Times.Once за SAVE10
-    // 5) Verify / Times.Never за празен промокод
-}
+    [Test]
+
+    public void CalculateFinalPrice_ValidPromoCode_VerifyReturnsResult()
+    {
+        var discountMock = new Mock<IDiscountService>();
+
+        discountMock
+            .Setup(x => x.GetDiscount("SAVE10"))
+            .Returns(10m);
+
+        var checkout = new CheckoutService(discountMock.Object);
+
+        decimal actual = checkout.CalculateFinalPrice(80m, "SAVE10");
+        Assert.That(actual, Is.EqualTo(70m));
+
+        discountMock.Verify(x => x.GetDiscount("SAVE10"),Times.Once());
+    }
+        // ТУК ДОБАВЕТЕ СВОИТЕ ТЕСТОВЕ.
+        // 1) [TestCase] за 99, 100 и 101
+        // 2) Assert.Throws при отрицателна сума
+        // 3) Setup / Returns + Assert.That за промокод SAVE10
+        // 4) Verify / Times.Once за SAVE10
+        // 5) Verify / Times.Never за празен промокод
+    }
